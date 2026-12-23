@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare but Sufficient | Extremely Sparse Native Supports in Frozen Vision Representations</title>
+<meta name="description" content="On ACDC, just four of 384 frozen DINOv3 channels retain 95.2% of full-decoder test Dice. Explore the supports, experiments and segmentation masks.">
+<meta name="citation_title" content="Rare but Sufficient: Extremely Sparse Native Supports in Frozen Vision Representations">
+<meta name="citation_author" content="Anghong Du"><meta name="citation_author" content="Junkai Liu"><meta name="citation_author" content="Le Zhang">
+<meta name="citation_arxiv_id" content="2612.14001">
+<meta property="og:title" content="Rare but Sufficient">
+<meta property="og:description" content="Extremely Sparse Native Supports in Frozen Vision Representations · Anghong Du, Junkai Liu and Le Zhang">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem('rare-theme')==='dark')document.documentElement.className='dark'}catch{}</script>
+<script defer src="app.js"></script>
+</head>
+<body id="overview">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="copy" viewBox="0 0 24 24"><rect width="13" height="14" x="8" y="8" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zM14 2v6h6M8 12h8M8 16h6"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path d="M4 18c4 0 6-3 6-7V6H3v7h4q0 2-3 3zM15 18c4 0 6-3 6-7V6h-7v7h4q0 2-3 3z"/></symbol>
+</defs></svg>
+<header><div class="navwrap">
+<a class="brand" href="#overview"><img src="assets/mark.svg" alt="" width="36" height="36">Rare but Sufficient</a>
+<nav id="nav" aria-label="Sections"><a href="#overview" aria-current="location">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#examples">Examples</a><a href="#citation">Citation</a></nav>
+<button id="theme" aria-label="Switch to dark mode"><svg class="ic" viewBox="0 0 24 24"><path class="moon" d="M21 13a9.3 9.3 0 0 1-10-10A9.2 9.2 0 1 0 21 13z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
+<button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<main>
+<div class="cover">
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="intro wrap">
+<div class="venue"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 19 12 30 16 19 20 16 30 13 20 2 16 13 12Z"/></svg>ICLR 2027</div>
+<h1>Rare but <em>Sufficient<svg viewBox="0 0 400 21" preserveAspectRatio="none" aria-hidden="true"><path d="M2 15Q178 -9 393 9Q402 11 395 16Q196 5 6 21Q0 21 2 15" fill="#ffb281"/></svg></em></h1>
+<p class="subtitle">Extremely Sparse Native Supports in Frozen Vision Representations</p>
+<p class="authors"><span>Anghong Du</span><span>Junkai Liu</span><span>Le Zhang</span></p>
+<p class="uni">University of Birmingham</p>
+<div class="actions">
+<a class="btn primary" href="https://arxiv.org/pdf/2612.14001" target="_blank" rel="noopener"><svg class="ic"><use href="#sheet"/></svg>Paper</a>
+<a class="btn" href="https://arxiv.org/abs/2612.14001" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" stroke-width="2"><path d="m4 2 15 19M19 2 4 21M7 5 3 9l12 13" /></svg>arXiv</a>
+<a id="repo" class="btn" hidden>Code</a>
+<a class="btn" href="#citation"><svg class="ic"><use href="#quote"/></svg>BibTeX</a>
+</div>
+</div>
+<video id="overview-video" class="wrap" width="1920" height="1080"
+       src="assets/demo.mp4" poster="assets/demo-poster.jpg"
+       controls muted loop playsinline preload="metadata"
+       aria-label="Rare but Sufficient, 20-second research overview"
+       aria-describedby="overview-summary">
+  <a href="assets/demo.mp4">Download the research video (MP4)</a>
+</video>
+<figure class="principle wrap">
+<div class="flow">
+<svg id="wires" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="stage">
+<div class="frame"><div id="grid" role="img" aria-label="384 DINOv3 channels, with indices 26, 30, 122 and 257 highlighted"></div></div>
+<h2>384 native channels</h2><p>Frozen DINOv3</p>
+</div>
+<div class="stage">
+<div class="frame"><div class="maps">
+<div><img src="assets/26.webp" alt="Feature map 26"><b>26</b></div>
+<div><img src="assets/30.webp" alt="Feature map 30"><b>30</b></div>
+<div><img src="assets/122.webp" alt="Feature map 122"><b>122</b></div>
+<div><img src="assets/257.webp" alt="Feature map 257"><b>257</b></div>
+</div></div>
+<h2>4 selected channels</h2><p>1.04% of the original maps</p>
+</div>
+<div class="stage">
+<div class="frame"><img class="heart" src="assets/heart.webp" alt="ACDC cardiac MRI with the segmented heart chambers and myocardium"></div>
+<h2>95.2% Dice retained</h2><p>ACDC test set</p>
+</div>
+</div>
+<figcaption id="overview-summary">On unseen patients, a fresh U-Net trained on just <strong>four fixed channels</strong> scores <strong>0.772 Dice</strong>, compared with 0.811 using all 384.</figcaption>
+</figure>
+</div>
+<section class="wrap block" id="method">
+<div class="kicker">Method</div>
+<h2>Which four channels matter?</h2>
+<p class="lead">A frozen vision encoder produces a stack of spatial feature maps. We ask how much a decoder can recover from the same small subset of maps for every image. We call that subset a <em>native support</em>.</p>
+<div class="columns">
+<div class="steps">
+<article><h3>Rank the channels</h3><p>We zero out one map at a time and measure how much the decoder’s loss changes. Patience-Annealed Backward Feature Elimination (PA-BFE) tries removing the least disruptive maps first.</p></article>
+<article><h3>Remove maps and retrain</h3><p>We physically remove the proposed channels, discard the decoder and train a new one from scratch. On ACDC, we accept a deletion if development Dice drops by at most 0.020 relative to the full model.</p></article>
+<article><h3>Test the fixed support</h3><p>We start with blocks of channels and work down to single maps. Once the search ends, we freeze the channel indices and evaluate on held-out patients.</p></article>
+</div>
+<div class="experiment">
+<h3>What if we remove one more?</h3>
+<p>Choose a channel to leave out of the four-map support.</p>
+<div class="switches" id="ablate" role="group" aria-label="Channel to remove"></div>
+<div id="audit" aria-live="polite"></div>
+<p class="note">ACDC development Dice · Seed 17. Each three-channel subset falls below the acceptance threshold.</p>
+</div></div>
+</section>
+<div class="band">
+<section class="wrap block" id="results">
+<div class="kicker">Results</div>
+<h2>Rare, but not unique</h2>
+<p class="lead">On the ACDC development set, 512 random four-channel supports averaged 0.644 Dice. None matched the selected four at 0.787. What happens if we rule out those four channels entirely?</p>
+<div class="findings">
+<article><h3>A second set of channels</h3><p>We excluded all four original channels and searched again. A disjoint set of 13 reached 0.773 test Dice, just above the original four’s 0.772.</p></article>
+<article><h3>The same four transfer to M&amp;Ms</h3><p>We kept the ACDC indices and trained a new decoder on a different cardiac MRI dataset. It retained 97.0% of full-decoder test Dice on M&amp;Ms.</p></article>
+</div>
+<div class="chart">
+<div class="charthead"><h3>How sparse can the support be?</h3><div class="switches" id="split" role="group" aria-label="Evaluation split"><button aria-pressed="true">Test</button><button aria-pressed="false">Development</button></div></div>
+<p class="note">Frozen DINOv3 · U-Net · 384 available channels per dataset</p>
+<div id="bench" aria-live="polite"></div>
+<p class="note" id="benchNote"></p>
+</div>
+</section>
+</div>
+<section class="wrap block" id="examples">
+<div class="kicker">Examples</div><h2>See what the decoder keeps</h2>
+<p class="lead">Compare predictions for the same image using every channel, the selected support and a random support of the same width.</p>
+<div class="gallerybar"><div id="datasets" class="switches" role="group" aria-label="Segmentation dataset"></div><div id="scenes" class="switches" role="group" aria-label="Example image"></div></div>
+<div id="gallery" aria-live="polite"></div>
+<p class="note" id="caption"></p>
+</section>
+<section class="wrap block" id="citation">
+<div class="kicker">Citation</div><div class="charthead"><h2>Cite this work</h2><button id="bib" class="btn"><svg class="ic"><use href="#copy"/></svg><span>Copy BibTeX</span></button></div>
+<pre><code id="entry">@article{du2026rare,
+  title   = {Rare but Sufficient: Extremely Sparse Native Supports
+             in Frozen Vision Representations},
+  author  = {Du, Anghong and Liu, Junkai and Zhang, Le},
+  journal = {arXiv preprint arXiv:2612.14001},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.14001}
+}</code></pre>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#overview"><img src="assets/mark.svg" width="29" height="29" alt="">Rare but Sufficient</a><span>University of Birmingham</span><a href="#overview">Back to top</a></div></footer>
+<dialog id="modal"><form method="dialog"><button aria-label="Close" autofocus>×</button></form><div id="media"></div></dialog>
+</body></html>
