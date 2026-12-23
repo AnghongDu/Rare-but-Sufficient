@@ -1,0 +1,10 @@
+{
+  "cache": "data/ade20k",
+  "device": "cuda",
+  "training": {
+    "num_classes": 151,
+    "metric": "pooled",
+    "ignore_index": 0,
+    "seed": 17
+  }
+}

@@ -1,4 +1,3 @@
-const CODE = '';
 const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
 const dark=()=>document.documentElement.classList.contains('dark');
 const support=[26,30,122,257];
@@ -115,7 +114,6 @@ $('#bib').onclick=async()=>{
  catch{const range=document.createRange();range.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(range);let ok=false;try{ok=document.execCommand('copy')}catch{}label.textContent=ok?'Copied':'Select and copy'}
  copyTimer=setTimeout(()=>label.textContent='Copy BibTeX',2400);
 };
-if(CODE){$('#repo').href=CODE;$('#repo').hidden=false}
 
 // Keep the native controls available if the browser blocks automatic playback.
 const film=$('#overview-video');
