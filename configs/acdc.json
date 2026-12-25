@@ -1,9 +1,0 @@
-{
-  "cache": "data/acdc",
-  "device": "cuda",
-  "training": {
-    "num_classes": 4,
-    "metric": "image",
-    "seed": 17
-  }
-}

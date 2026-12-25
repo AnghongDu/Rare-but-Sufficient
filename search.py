@@ -5,7 +5,51 @@ from dataclasses import dataclass
 import math
 from typing import Callable, Sequence
 
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from train import predict
+
 Support = tuple[int, ...]
+
+
+def _development_loss(trainer, model, indices, mean, knockout=None):
+    """Pool weighted cross-entropy and soft Dice across the entire split."""
+    weights = trainer.weights.cpu().double()
+    ce = weight_sum = 0.0
+    hits, predicted, actual = torch.zeros(3, len(weights) - 1, dtype=torch.float64)
+    n = len(trainer.val[0])
+    for start in range(0, n, 16):
+        rows = np.arange(start, min(start + 16, n))
+        logits, labels = predict(model, trainer.val, rows, indices, mean, knockout)
+        flat = logits.movedim(1, -1).reshape(-1, len(weights)).cpu().double()
+        labels = labels.flatten().cpu()
+        log_p = flat.log_softmax(1)
+        pixel_weights = weights[labels]
+        ce -= (log_p.gather(1, labels[:, None]).squeeze(1) * pixel_weights).sum().item()
+        weight_sum += pixel_weights.sum().item()
+        probs = log_p.exp()[:, 1:]
+        target = F.one_hot(labels, len(weights)).double()[:, 1:]
+        hits += (probs * target).sum(0)
+        predicted += probs.sum(0)
+        actual += target.sum(0)
+    dice = (2 * hits + 1e-6) / (predicted + actual + 1e-6)
+    return ce / weight_sum + 1 - dice.mean().item()
+
+
+@torch.inference_mode()
+def rank_knockouts(trainer, model, candidate):
+    """Use the current decoder and its input order. Break ties by native index."""
+    model.eval()
+    indices = np.asarray(list(candidate))
+    mean = torch.from_numpy(trainer.mean[indices]).to(trainer.device)
+    baseline = _development_loss(trainer, model, indices, mean)
+    changes = [
+        (_development_loss(trainer, model, indices, mean, pos) - baseline, channel)
+        for pos, channel in enumerate(indices.tolist())
+    ]
+    return tuple(channel for _, channel in sorted(changes))
 
 
 @dataclass(frozen=True)
@@ -30,10 +74,14 @@ def search(
     rank: Callable[[Support], Sequence[int]],
     floor: float,
 ) -> SearchResult:
-    """Keep a fixed knockout ranking until a fresh decoder passes the floor."""
+    """Run PA-BFE with externally supplied training and ranking callbacks.
+
+    evaluate(support) returns fresh-decoder development Dice. rank(support)
+    uses the accepted parent's decoder. The ACDC floor is Full Dice minus 0.02.
+    """
     support = tuple(initial_support)
     if not support or len(set(support)) != len(support) or any(
-        not isinstance(i, int) or i < 0 for i in support
+        not isinstance(i, (int, np.integer)) or i < 0 for i in support
     ):
         raise ValueError("initial_support must contain distinct nonnegative channel indices")
     if not math.isfinite(floor):

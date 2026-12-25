@@ -26,52 +26,21 @@
 
 How much of a frozen vision encoder does a segmentation model need? On **ACDC**, a U-Net trained on just **four fixed channels** scores **0.772 Dice** on unseen patients, compared with 0.811 using all 384.
 
-[PA-BFE](rare_support/search.py) ranks channels by the change in loss when each map is zeroed out. It then removes candidate channels and trains a fresh decoder. On ACDC, it accepts a deletion if development Dice drops by at most 0.020 relative to the full model.
+[PA-BFE](search.py) ranks channels by the increase in development loss when each mean-centered map is set to zero. For each proposed deletion, a fresh decoder is trained on the remaining maps. In the primary ACDC search, a deletion passes if development Dice drops by no more than 0.020 relative to the full decoder.
 
-## Quick start
+## ACDC training code
 
-Use Python 3.10+ and PyTorch 2.5 or later in the 2.x series. The examples use CUDA by default.
+Use Python 3.10+, NumPy 1.26+ and PyTorch 2.5 or later in the 2.x series. In both `data/acdc/train/` and `data/acdc/val/`, store frozen features in `features.npy` with shape `[N, C, H, W]` and integer masks in `labels.npy` with shape `[N, H, W]` and class IDs 0–3.
 
-```bash
-git clone https://github.com/AnghongDu/Rare-but-Sufficient.git
-cd Rare-but-Sufficient
-python -m pip install -e .
-```
+| File | Purpose |
+| --- | --- |
+| [train_stg.py](train_stg.py) | Train Dense-STG. The final gates at or above 0.5 define a candidate support. |
+| [train.py](train.py) | Train a fresh decoder on one supplied support and return the model with the highest development Dice and its score. |
+| [search.py](search.py) | Rank channel knockouts and run PA-BFE with caller-supplied evaluation and ranking functions. |
+| [models.py](models.py) | U-Net, Transformer, pointwise MLP and Local CNN decoders. |
+| [random_support.py](random_support.py) | Sample 512 distinct controls of the same width, excluding the supplied support. The default seeds reproduce the 4- and 13-channel ACDC panels. |
 
-Prepare frozen feature maps and segmentation labels in the [cache format](guides/DATA.md). Place the cache in `data/acdc` or update the path in [acdc.json](configs/acdc.json) and the evaluation command below.
-
-### Train the four-channel support
-
-Use the published ACDC indices to skip the search and train a new decoder.
-
-```bash
-python -m rare_support train --config configs/acdc.json \
-  --channels 26,30,122,257 --output runs/fixed.pt
-python -m rare_support evaluate --cache data/acdc --checkpoint runs/fixed.pt
-```
-
-### Search from all 384 channels
-
-```bash
-python -m rare_support search --config configs/acdc.json --output runs/acdc
-python -m rare_support evaluate --cache data/acdc --checkpoint runs/acdc/selected.pt
-```
-
-The search writes the selected indices to `runs/acdc/support.json` and saves both the full and selected decoders.
-
-<details>
-<summary><strong>Optional · Start from a Dense-STG proposal</strong></summary>
-
-Pass the proposed channel indices to PA-BFE with `--initial`.
-
-```bash
-python -m rare_support stg --config configs/acdc.json \
-  --regularization 0.001 --output initial.json
-python -m rare_support search --config configs/acdc.json \
-  --initial initial.json --output runs/stg_start
-```
-
-</details>
+Import `Trainer` from `train` and create `trainer = Trainer("data/acdc")` once. Each call to `trainer.train_unet(candidate)` trains a new U-Net on the supplied native indices. For example, import `Transformer` from `models` and call `trainer.train_decoder(candidate, decoder=Transformer)` to train the query decoder on the same support.
 
 ## Segmentation examples
 
